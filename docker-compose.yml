@@ -1,0 +1,22 @@
+services:
+  allocator:
+    build: .
+    ports:
+      - "8080:8000"
+    environment:
+      WAL_PATH: /data/allocator.wal
+      # 演示钩子：允许 X-Inject-Crash: after-fsync 让进程在刷盘后、回执前退出。
+      # 生产环境应置 0。
+      ENABLE_CRASH_INJECTION: "1"
+      FSYNC_DELAY_MS: "0"
+    volumes:
+      # bind mount 方便演示脚本直接从宿主机构造 WAL 半条记录
+      - ./data:/data
+    # 崩溃后自动拉起，配合 demo1 复现“刷盘后、回执前退出”
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"]
+      interval: 1s
+      timeout: 3s
+      retries: 60
+      start_period: 2s
