@@ -52,6 +52,10 @@ def test_restart_returns_original_range(tmp_path):
         st = c2.get("/v1/state").json()
         assert st["recovery"]["records_replayed"] == 1  # only A was durable at restart
         assert st["recovery"]["torn_tail"] is False
+        # recovery timing and compact state view are exposed for ops checks
+        assert isinstance(st["recovery"]["recovery_ms"], float)
+        assert c2.get("/v1/state?include_orders=false").json()["orders_total"] == 2
+        assert "orders" not in c2.get("/v1/state?include_orders=false").json()
 
 
 def test_crash_injection_requires_flag_and_header(tmp_path, monkeypatch):

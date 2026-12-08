@@ -14,6 +14,7 @@ class Metrics:
         self.claims_total = 0
         self.replays_total = 0
         self.conflicts_total = 0
+        self.overlap_refusals_total = 0
 
     def record_fsync(self, ms: float) -> None:
         with self._lock:
@@ -31,6 +32,10 @@ class Metrics:
         with self._lock:
             self.conflicts_total += 1
 
+    def record_overlap_refusal(self) -> None:
+        with self._lock:
+            self.overlap_refusals_total += 1
+
     def snapshot(self) -> dict:
         with self._lock:
             return {
@@ -39,5 +44,6 @@ class Metrics:
                 "claims_total": self.claims_total,
                 "replays_total": self.replays_total,
                 "conflicts_total": self.conflicts_total,
+                "overlap_refusals_total": self.overlap_refusals_total,
                 "recent_claims": list(self._recent),
             }

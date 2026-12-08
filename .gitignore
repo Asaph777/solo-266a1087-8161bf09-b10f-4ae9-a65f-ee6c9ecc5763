@@ -1,4 +1,6 @@
 .venv/
+.pylibs/
+.tools/
 data/
 __pycache__/
 *.py[cod]
